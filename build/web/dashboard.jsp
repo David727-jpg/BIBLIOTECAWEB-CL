@@ -1,14 +1,13 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ page import="Model.Usuario" %>
-<%@ page import="Model.Prestamo" %>
-<%@ page import="java.util.List" %>
 <%
-    // Verificar sesión
+    // Validar que haya sesión activa
     Usuario usuario = (Usuario) session.getAttribute("usuario");
     if (usuario == null) {
         response.sendRedirect("login");
         return;
     }
+    
     String tipoUsuario = usuario.getTipo();
 %>
 <!DOCTYPE html>
@@ -16,313 +15,138 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Sistema Biblioteca UDB</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #f5f7fa;
-        }
-        
-        .navbar {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 15px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        
-        .navbar h1 {
-            font-size: 24px;
-        }
-        
-        .navbar-right {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-        
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .btn-logout {
-            background: rgba(255,255,255,0.2);
-            color: white;
-            padding: 8px 16px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            text-decoration: none;
-            transition: all 0.3s;
-        }
-        
-        .btn-logout:hover {
-            background: rgba(255,255,255,0.3);
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
-        
-        .welcome-section {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            margin-bottom: 30px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        }
-        
-        .welcome-section h2 {
-            color: #333;
-            margin-bottom: 10px;
-        }
-        
-        .welcome-section p {
-            color: #666;
-            font-size: 14px;
-        }
-        
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-        
-        .stat-card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-        
-        .stat-icon {
-            font-size: 40px;
-            width: 70px;
-            height: 70px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 12px;
-        }
-        
-        .stat-icon.blue { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-        .stat-icon.green { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
-        .stat-icon.orange { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
-        .stat-icon.purple { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
-        
-        .stat-content h3 {
-            font-size: 32px;
-            color: #333;
-            margin-bottom: 5px;
-        }
-        
-        .stat-content p {
-            color: #666;
-            font-size: 14px;
-        }
-        
-        .menu-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-        }
-        
-        .menu-card {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            text-align: center;
-            transition: transform 0.3s, box-shadow 0.3s;
-            cursor: pointer;
-            text-decoration: none;
-            color: inherit;
-            display: block;
-        }
-        
-        .menu-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-        }
-        
-        .menu-card .icon {
-            font-size: 50px;
-            margin-bottom: 15px;
-        }
-        
-        .menu-card h3 {
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 20px;
-        }
-        
-        .menu-card p {
-            color: #666;
-            font-size: 14px;
-        }
-        
-        .badge {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            margin-left: 10px;
-        }
-        
-        .badge-admin { background: #667eea; color: white; }
-        .badge-profesor { background: #38ef7d; color: white; }
-        .badge-alumno { background: #4facfe; color: white; }
-    </style>
+    <title>Dashboard - Biblioteca UDB</title>
+    <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+    <!-- Menu superior -->
     <nav class="navbar">
         <h1>Sistema de Biblioteca UDB</h1>
-        <div class="navbar-right">
-            <div class="user-info">
-                <span> <%= usuario.getNombre() %></span>
-                <span class="badge badge-<%= tipoUsuario.toLowerCase() %>">
-                    <%= tipoUsuario %>
-                </span>
-            </div>
-            <a href="logout" class="btn-logout">Cerrar Sesión</a>
+        <div class="navbar-menu">
+            <a href="dashboard">Inicio</a>
+            
+            <% if ("ADMIN".equals(tipoUsuario)) { %>
+                <a href="usuarios">Usuarios</a>
+                <a href="ejemplares">Ejemplares</a>
+                <a href="prestamos">Préstamos</a>
+                <a href="configuracion">Configuración</a>
+            <% } else { %>
+                <a href="ejemplares">Catálogo</a>
+                <a href="prestamos?action=mis-prestamos">Mis Préstamos</a>
+            <% } %>
+            
+            <a href="logout">Salir</a>
         </div>
     </nav>
     
     <div class="container">
-        <div class="welcome-section">
-            <h2>Bienvenido, <%= usuario.getNombre() %>! </h2>
-            <p>Panel de control del sistema de biblioteca</p>
+        <!-- Bienvenida -->
+        <div class="card">
+            <h2>Bienvenido, <%= usuario.getNombre() %>!</h2>
+            <p>
+                Rol: <span class="badge badge-<%= tipoUsuario.toLowerCase() %>">
+                    <%= tipoUsuario %>
+                </span>
+            </p>
         </div>
         
-        <%-- Estadísticas para ADMINISTRADOR --%>
+        <!-- Estadísticas para Admin -->
         <% if ("ADMIN".equals(tipoUsuario)) { 
             Integer totalPrestamosActivos = (Integer) request.getAttribute("totalPrestamosActivos");
             Integer totalEjemplaresDisponibles = (Integer) request.getAttribute("totalEjemplaresDisponibles");
             Integer totalUsuarios = (Integer) request.getAttribute("totalUsuarios");
         %>
-            <div class="stats-grid">
+            <h3 style="margin-bottom: 1rem;">Estadísticas Generales</h3>
+            <div class="grid">
                 <div class="stat-card">
-                    <div class="stat-icon blue"></div>
-                    <div class="stat-content">
-                        <h3><%= totalPrestamosActivos != null ? totalPrestamosActivos : 0 %></h3>
-                        <p>Préstamos Activos</p>
-                    </div>
+                    <h3><%= totalPrestamosActivos != null ? totalPrestamosActivos : 0 %></h3>
+                    <p>Préstamos Activos</p>
                 </div>
                 
                 <div class="stat-card">
-                    <div class="stat-icon green"></div>
-                    <div class="stat-content">
-                        <h3><%= totalEjemplaresDisponibles != null ? totalEjemplaresDisponibles : 0 %></h3>
-                        <p>Ejemplares Disponibles</p>
-                    </div>
+                    <h3><%= totalEjemplaresDisponibles != null ? totalEjemplaresDisponibles : 0 %></h3>
+                    <p>Ejemplares Disponibles</p>
                 </div>
                 
                 <div class="stat-card">
-                    <div class="stat-icon purple"></div>
-                    <div class="stat-content">
-                        <h3><%= totalUsuarios != null ? totalUsuarios : 0 %></h3>
-                        <p>Usuarios Registrados</p>
-                    </div>
+                    <h3><%= totalUsuarios != null ? totalUsuarios : 0 %></h3>
+                    <p>Usuarios Registrados</p>
                 </div>
             </div>
+            
+            <div style="margin-top: 2rem;">
+                <h3 style="margin-bottom: 1rem;">Accesos Rápidos</h3>
+                <div class="grid">
+                    <a href="usuarios" class="card" style="text-decoration: none; color: inherit;">
+                        <h4>Gestionar Usuarios</h4>
+                        <p style="color: #666;">Crear y administrar usuarios del sistema</p>
+                    </a>
+                    
+                    <a href="ejemplares" class="card" style="text-decoration: none; color: inherit;">
+                        <h4>Gestionar Ejemplares</h4>
+                        <p style="color: #666;">Agregar libros, revistas, CDs y tesis</p>
+                    </a>
+                    
+                    <a href="prestamos" class="card" style="text-decoration: none; color: inherit;">
+                        <h4>Gestionar Préstamos</h4>
+                        <p style="color: #666;">Registrar préstamos y devoluciones</p>
+                    </a>
+                </div>
+            </div>
+            
         <% } else { 
-            // Estadísticas para PROFESOR/ALUMNO
+            // Estadísticas para Profesor/Alumno
             Long misPrestamosActivos = (Long) request.getAttribute("misPrestamosActivos");
             Integer totalEjemplaresDisponibles = (Integer) request.getAttribute("totalEjemplaresDisponibles");
             Double moraPendiente = usuario.getMora();
         %>
-            <div class="stats-grid">
+            <h3 style="margin-bottom: 1rem;">Mi Información</h3>
+            <div class="grid">
                 <div class="stat-card">
-                    <div class="stat-icon blue"></div>
-                    <div class="stat-content">
-                        <h3><%= misPrestamosActivos != null ? misPrestamosActivos : 0 %></h3>
-                        <p>Mis Préstamos Activos</p>
-                    </div>
+                    <h3><%= misPrestamosActivos != null ? misPrestamosActivos : 0 %></h3>
+                    <p>Mis Préstamos Activos</p>
                 </div>
                 
                 <div class="stat-card">
-                    <div class="stat-icon green"></div>
-                    <div class="stat-content">
-                        <h3><%= totalEjemplaresDisponibles != null ? totalEjemplaresDisponibles : 0 %></h3>
-                        <p>Ejemplares Disponibles</p>
-                    </div>
+                    <h3><%= totalEjemplaresDisponibles != null ? totalEjemplaresDisponibles : 0 %></h3>
+                    <p>Ejemplares Disponibles</p>
                 </div>
                 
                 <div class="stat-card">
-                    <div class="stat-icon orange"></div>
-                    <div class="stat-content">
-                        <h3>$<%= String.format("%.2f", moraPendiente) %></h3>
-                        <p>Mora Pendiente</p>
-                    </div>
+                    <h3>$<%= String.format("%.2f", moraPendiente) %></h3>
+                    <p>Mora Pendiente</p>
+                </div>
+            </div>
+            
+            <% if (moraPendiente > 0) { %>
+                <div class="alert alert-warning" style="margin-top: 1rem;">
+                    <strong>Atención:</strong> Tienes mora pendiente. 
+                    Debes pagarla antes de realizar nuevos préstamos.
+                </div>
+            <% } %>
+            
+            <div style="margin-top: 2rem;">
+                <h3 style="margin-bottom: 1rem;">Opciones</h3>
+                <div class="grid">
+                    <a href="ejemplares?action=disponibles" class="card" style="text-decoration: none; color: inherit;">
+                        <h4>Buscar Ejemplares</h4>
+                        <p style="color: #666;">Ver catálogo de libros disponibles</p>
+                    </a>
+                    
+                    <a href="prestamos?action=mis-prestamos" class="card" style="text-decoration: none; color: inherit;">
+                        <h4>Mis Préstamos</h4>
+                        <p style="color: #666;">Ver historial de préstamos</p>
+                    </a>
+                    
+                    <% if ("PROFESOR".equals(tipoUsuario)) { %>
+                    <a href="prestamos?action=nuevo" class="card" style="text-decoration: none; color: inherit;">
+                        <h4>Solicitar Préstamo</h4>
+                        <p style="color: #666;">Realizar nuevo préstamo</p>
+                    </a>
+                    <% } %>
                 </div>
             </div>
         <% } %>
-        
-        <%-- Menú de opciones --%>
-        <div class="menu-grid">
-            <% if ("ADMIN".equals(tipoUsuario)) { %>
-                <a href="usuarios" class="menu-card">
-                    <div class="icon"></div>
-                    <h3>Gestionar Usuarios</h3>
-                    <p>Crear, editar y administrar usuarios del sistema</p>
-                </a>
-                
-                <a href="ejemplares" class="menu-card">
-                    <div class="icon"></div>
-                    <h3>Gestionar Ejemplares</h3>
-                    <p>Agregar y administrar libros, revistas, CDs y tesis</p>
-                </a>
-                
-                <a href="prestamos" class="menu-card">
-                    <div class="icon"></div>
-                    <h3>Gestionar Préstamos</h3>
-                    <p>Ver y administrar todos los préstamos del sistema</p>
-                </a>
-                
-                <a href="configuracion" class="menu-card">
-                    <div class="icon"></div>
-                    <h3>Configuración</h3>
-                    <p>Ajustar parámetros del sistema</p>
-                </a>
-            <% } else { %>
-                <a href="ejemplares?action=disponibles" class="menu-card">
-                    <div class="icon"></div>
-                    <h3>Buscar Ejemplares</h3>
-                    <p>Consultar ejemplares disponibles</p>
-                </a>
-                
-                <a href="prestamos?action=mis-prestamos" class="menu-card">
-                    <div class="icon"></div>
-                    <h3>Mis Préstamos</h3>
-                    <p>Ver historial de préstamos</p>
-                </a>
-                
-                <% if ("PROFESOR".equals(tipoUsuario)) { %>
-                <a href="prestamos?action=nuevo" class="menu-card">
-                    <div class="icon"></div>
-                    <h3>Nuevo Préstamo</h3>
-                    <p>Solicitar préstamo de ejemplar</p>
-                </a>
-                <% } %>
-            <% } %>
-        </div>
     </div>
 </body>
 </html>
