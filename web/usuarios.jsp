@@ -17,171 +17,276 @@
 <head>
     <meta charset="UTF-8">
     <title>Gestión de Usuarios - Biblioteca UDB</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
-<body>
-    <nav class="navbar">
-        <h1>Gestión de Usuarios</h1>
-        <div class="navbar-menu">
-            <a href="dashboard">Inicio</a>
-            <a href="ejemplares">Ejemplares</a>
-            <a href="prestamos">Préstamos</a>
-            <a href="logout">Salir</a>
+<body class="bg-light">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="dashboard">
+                <i class="fas fa-book"></i> Biblioteca UDB
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard">
+                            <i class="fas fa-home"></i> Inicio
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="usuarios">
+                            <i class="fas fa-users"></i> Usuarios
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="ejemplares">
+                            <i class="fas fa-book-open"></i> Ejemplares
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="prestamos">
+                            <i class="fas fa-handshake"></i> Préstamos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="logout">
+                            <i class="fas fa-sign-out-alt"></i> Salir
+                        </a>
+                    </li>
+                </ul>
+            </div>
         </div>
     </nav>
     
-    <div class="container">
+    <div class="container mt-4">
+        <h2 class="mb-4">
+            <i class="fas fa-users text-primary"></i> Gestión de Usuarios
+        </h2>
+        
         <!-- Mensajes -->
         <% if (mensaje != null) { %>
-            <div class="alert alert-success"><%= mensaje %></div>
+            <div class="alert alert-success alert-dismissible fade show">
+                <i class="fas fa-check-circle"></i> <%= mensaje %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
         <% } %>
         
         <% if (error != null) { %>
-            <div class="alert alert-error"><%= error %></div>
+            <div class="alert alert-danger alert-dismissible fade show">
+                <i class="fas fa-exclamation-circle"></i> <%= error %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
         <% } %>
         
         <!-- Card principal -->
-        <div class="card">
-            <div class="flex justify-between items-center mb-2">
-                <h2>Lista de Usuarios</h2>
-                <button onclick="mostrarFormulario()" class="btn">
-                    Nuevo Usuario
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-list"></i> Lista de Usuarios
+                </h4>
+                <button onclick="mostrarFormulario()" class="btn btn-light btn-sm">
+                    <i class="fas fa-user-plus"></i> Nuevo Usuario
                 </button>
             </div>
             
-            <!-- Tabla de usuarios -->
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nombre</th>
-                        <th>Email</th>
-                        <th>Tipo</th>
-                        <th>Mora</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <% if (usuarios != null && !usuarios.isEmpty()) {
-                        for (Usuario u : usuarios) { %>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
                             <tr>
-                                <td><%= u.getId() %></td>
-                                <td><%= u.getNombre() %></td>
-                                <td><%= u.getEmail() %></td>
-                                <td>
-                                    <span class="badge badge-<%= u.getTipo().toLowerCase() %>">
-                                        <%= u.getTipo() %>
-                                    </span>
-                                </td>
-                                <td>$<%= String.format("%.2f", u.getMora()) %></td>
-                                <td><%= u.isActivo() ? "Activo" : "Inactivo" %></td>
-                                <td>
-                                    <button onclick="editarUsuario(<%= u.getId() %>, '<%= u.getNombre() %>', '<%= u.getEmail() %>', '<%= u.getTipo() %>')" 
-                                            class="btn btn-secondary" style="padding: 0.3rem 0.8rem; font-size: 0.85rem;">
-                                        Editar
-                                    </button>
-                                </td>
+                                <th><i class="fas fa-hashtag"></i> ID</th>
+                                <th><i class="fas fa-user"></i> Nombre</th>
+                                <th><i class="fas fa-envelope"></i> Email</th>
+                                <th><i class="fas fa-user-tag"></i> Tipo</th>
+                                <th><i class="fas fa-dollar-sign"></i> Mora</th>
+                                <th><i class="fas fa-info-circle"></i> Estado</th>
+                                <th class="text-center"><i class="fas fa-cog"></i> Acciones</th>
                             </tr>
-                    <%  }
-                    } else { %>
-                        <tr>
-                            <td colspan="7" style="text-align: center;">
-                                No hay usuarios registrados
-                            </td>
-                        </tr>
-                    <% } %>
-                </tbody>
-            </table>
+                        </thead>
+                        <tbody>
+                            <% if (usuarios != null && !usuarios.isEmpty()) {
+                                for (Usuario u : usuarios) { %>
+                                    <tr>
+                                        <td><%= u.getId() %></td>
+                                        <td><%= u.getNombre() %></td>
+                                        <td><%= u.getEmail() %></td>
+                                        <td>
+                                            <% if ("ADMIN".equals(u.getTipo())) { %>
+                                                <span class="badge bg-primary">
+                                                    <i class="fas fa-user-shield"></i> ADMIN
+                                                </span>
+                                            <% } else if ("PROFESOR".equals(u.getTipo())) { %>
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-chalkboard-teacher"></i> PROFESOR
+                                                </span>
+                                            <% } else { %>
+                                                <span class="badge bg-info">
+                                                    <i class="fas fa-user-graduate"></i> ALUMNO
+                                                </span>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <% if (u.getMora() > 0) { %>
+                                                <span class="text-danger fw-bold">
+                                                    $<%= String.format("%.2f", u.getMora()) %>
+                                                </span>
+                                            <% } else { %>
+                                                <span class="text-success">$0.00</span>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <% if (u.isActivo()) { %>
+                                                <span class="badge bg-success">Activo</span>
+                                            <% } else { %>
+                                                <span class="badge bg-secondary">Inactivo</span>
+                                            <% } %>
+                                        </td>
+                                        <td class="text-center">
+                                            <button onclick="editarUsuario(<%= u.getId() %>, '<%= u.getNombre() %>', '<%= u.getEmail() %>', '<%= u.getTipo() %>')" 
+                                                    class="btn btn-sm btn-warning">
+                                                <i class="fas fa-edit"></i> Editar
+                                            </button>
+                                        </td>
+                                    </tr>
+                            <%  }
+                            } else { %>
+                                <tr>
+                                    <td colspan="7" class="text-center py-5">
+                                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">No hay usuarios registrados</p>
+                                    </td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
         
         <!-- Formulario crear (oculto por defecto) -->
         <div id="formNuevo" style="display: none;">
-            <div class="card">
-                <h3>Crear Nuevo Usuario</h3>
-                
-                <form method="post" action="usuarios">
-                    <input type="hidden" name="action" value="crear">
-                    
-                    <div class="form-group">
-                        <label>Nombre Completo</label>
-                        <input type="text" name="nombre" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>Email</label>
-                        <input type="email" name="email" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>Contraseña</label>
-                        <input type="password" name="password" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>Tipo de Usuario</label>
-                        <select name="tipo" required>
-                            <option value="">Seleccione...</option>
-                            <option value="ADMIN">Administrador</option>
-                            <option value="PROFESOR">Profesor</option>
-                            <option value="ALUMNO">Alumno</option>
-                        </select>
-                    </div>
-                    
-                    <div class="flex gap-1">
-                        <button type="submit" class="btn">Crear Usuario</button>
-                        <button type="button" onclick="ocultarFormulario()" class="btn btn-secondary">
-                            Cancelar
-                        </button>
-                    </div>
-                </form>
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-plus"></i> Crear Nuevo Usuario
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="usuarios">
+                        <input type="hidden" name="action" value="crear">
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-user"></i> Nombre Completo
+                                </label>
+                                <input type="text" class="form-control" name="nombre" placeholder="Ej: Juan Pérez" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-envelope"></i> Email
+                                </label>
+                                <input type="email" class="form-control" name="email" placeholder="Ej: juan@udb.edu.sv" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-lock"></i> Contraseña
+                                </label>
+                                <input type="password" class="form-control" name="password" placeholder="Mínimo 4 caracteres" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-user-tag"></i> Tipo de Usuario
+                                </label>
+                                <select class="form-select" name="tipo" required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="ADMIN">Administrador</option>
+                                    <option value="PROFESOR">Profesor</option>
+                                    <option value="ALUMNO">Alumno</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> Crear Usuario
+                            </button>
+                            <button type="button" onclick="ocultarFormulario()" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
         
         <!-- Formulario editar (oculto por defecto) -->
         <div id="formEditar" style="display: none;">
-            <div class="card">
-                <h3>Editar Usuario</h3>
-                
-                <form method="post" action="usuarios">
-                    <input type="hidden" name="action" value="actualizar">
-                    <input type="hidden" name="id" id="editId">
-                    
-                    <div class="form-group">
-                        <label>Nombre Completo</label>
-                        <input type="text" name="nombre" id="editNombre" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>Email</label>
-                        <input type="email" name="email" id="editEmail" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>Tipo de Usuario</label>
-                        <select name="tipo" id="editTipo" required>
-                            <option value="ADMIN">Administrador</option>
-                            <option value="PROFESOR">Profesor</option>
-                            <option value="ALUMNO">Alumno</option>
-                        </select>
-                    </div>
-                    
-                    <div class="flex gap-1">
-                        <button type="submit" class="btn">Guardar Cambios</button>
-                        <button type="button" onclick="ocultarFormulario()" class="btn btn-secondary">
-                            Cancelar
-                        </button>
-                    </div>
-                </form>
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit"></i> Editar Usuario
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="usuarios">
+                        <input type="hidden" name="action" value="actualizar">
+                        <input type="hidden" name="id" id="editId">
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-user"></i> Nombre Completo
+                                </label>
+                                <input type="text" class="form-control" name="nombre" id="editNombre" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-envelope"></i> Email
+                                </label>
+                                <input type="email" class="form-control" name="email" id="editEmail" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-user-tag"></i> Tipo de Usuario
+                                </label>
+                                <select class="form-select" name="tipo" id="editTipo" required>
+                                    <option value="ADMIN">Administrador</option>
+                                    <option value="PROFESOR">Profesor</option>
+                                    <option value="ALUMNO">Alumno</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save"></i> Guardar Cambios
+                            </button>
+                            <button type="button" onclick="ocultarFormulario()" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
     
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         function mostrarFormulario() {
             document.getElementById('formNuevo').style.display = 'block';
             document.getElementById('formEditar').style.display = 'none';
-            window.scrollTo(0, document.body.scrollHeight);
+            window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'});
         }
         
         function editarUsuario(id, nombre, email, tipo) {
@@ -192,7 +297,7 @@
             
             document.getElementById('formNuevo').style.display = 'none';
             document.getElementById('formEditar').style.display = 'block';
-            window.scrollTo(0, document.body.scrollHeight);
+            window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'});
         }
         
         function ocultarFormulario() {
